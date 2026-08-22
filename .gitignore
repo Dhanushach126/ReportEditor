@@ -1,0 +1,85 @@
+## ====================================================================
+## Visual Studio & .NET .gitignore
+## Coverage: .NET 8.0, WPF, C#, Visual Studio 2022+, VS Code, JetBrains Rider
+## ====================================================================
+
+# Build results
+[Bb]in/
+[Oo]bj/
+[Ll]og/
+[Ll]ogs/
+[Tt]est[Rr]esult*/
+[Bb]uild[Ll]og.*
+
+# Visual Studio files & folders
+.vs/
+*.user
+*.userosscache
+*.sln.docstates
+*.suo
+*.userprefs
+*.dbmdl
+*.opendb
+*.VC.db
+*.VC.opendb
+
+# Visual Studio Code
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+*.code-workspace
+.history/
+
+# JetBrains Rider & ReSharper
+.idea/
+_ReSharper*/
+*.[Rr]e[Ss]harper
+*.DotSettings.user
+
+# .NET Core / Roslyn
+project.lock.json
+project.fragment.lock.json
+artifacts/
+
+# Packages & Publish
+*.nupkg
+*.snupkg
+*.appx
+*.appxbundle
+*.msix
+*.msixbundle
+*.pfx
+*.publishsettings
+
+# Windows OS generated files
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+
+# macOS files
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+
+# Linux files
+*~
+.directory
+
+# Temporary / Backup / Crash dump files
+*.tmp
+*.temp
+*.swp
+*~
+*.bak
+*.dmp
+*.crash
+*.orig
+
+# User / Local Exports & Scratch
+/export_output/
+/temp_output/
+*.local.json

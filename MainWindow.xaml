@@ -1,0 +1,803 @@
+<Window x:Class="ReportFusion.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="clr-namespace:ReportFusion.ViewModels"
+        xmlns:controls="clr-namespace:ReportFusion.Controls"
+        xmlns:models="clr-namespace:ReportFusion.Models"
+        Title="ReportFusion Studio — Professional Visual PDF &amp; Report Designer"
+        Height="920" Width="1480" MinWidth="1100" MinHeight="720"
+        WindowStartupLocation="CenterScreen"
+        Background="#0B0F19" Foreground="#F8FAFC">
+    <Window.DataContext>
+        <vm:MainViewModel/>
+    </Window.DataContext>
+
+    <Window.Resources>
+        <!-- Button Standard Style -->
+        <Style TargetType="Button">
+            <Setter Property="Background" Value="#1E293B"/>
+            <Setter Property="Foreground" Value="#F1F5F9"/>
+            <Setter Property="FontWeight" Value="Medium"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Padding" Value="10,6"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="BorderBrush" Value="#334155"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="4" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="#334155"/>
+                    <Setter Property="BorderBrush" Value="#60A5FA"/>
+                </Trigger>
+                <Trigger Property="IsEnabled" Value="False">
+                    <Setter Property="Opacity" Value="0.4"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <!-- Primary Blue Button -->
+        <Style x:Key="PrimaryButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+            <Setter Property="Background" Value="#2563EB"/>
+            <Setter Property="BorderBrush" Value="#3B82F6"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="#1D4ED8"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <!-- Green Success Button -->
+        <Style x:Key="SuccessButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+            <Setter Property="Background" Value="#059669"/>
+            <Setter Property="BorderBrush" Value="#10B981"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="#047857"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <!-- Compact Tool Ribbon Button -->
+        <Style x:Key="RibbonButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+            <Setter Property="Padding" Value="7,4"/>
+            <Setter Property="FontSize" Value="11"/>
+            <Setter Property="Margin" Value="2,0"/>
+            <Setter Property="Background" Value="#182234"/>
+            <Setter Property="BorderBrush" Value="#2A384C"/>
+        </Style>
+
+        <!-- Toggle Button Style -->
+        <Style x:Key="FormatToggleButton" TargetType="ToggleButton">
+            <Setter Property="Background" Value="#1E293B"/>
+            <Setter Property="Foreground" Value="#94A3B8"/>
+            <Setter Property="BorderBrush" Value="#334155"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Width" Value="28"/>
+            <Setter Property="Height" Value="25"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ToggleButton">
+                        <Border x:Name="tgBorder" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="4">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="tgBorder" Property="Background" Value="#2563EB"/>
+                                <Setter TargetName="tgBorder" Property="BorderBrush" Value="#60A5FA"/>
+                                <Setter Property="Foreground" Value="White"/>
+                            </Trigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="tgBorder" Property="BorderBrush" Value="#60A5FA"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/> <!-- Top Brand & Main Actions -->
+            <RowDefinition Height="Auto"/> <!-- Tool Ribbon (File, Template Gallery, Arrange, Align) -->
+            <RowDefinition Height="Auto"/> <!-- Formatting Bar (Fonts, Swatches, Colors) -->
+            <RowDefinition Height="*"/>    <!-- Main Studio 3-Column Workspace -->
+            <RowDefinition Height="26"/>   <!-- Status Bar -->
+        </Grid.RowDefinitions>
+
+        <!-- 1. TOP HEADER & MAIN ACTION BUTTONS -->
+        <Border Grid.Row="0" Background="#111827" BorderBrush="#1E293B" BorderThickness="0,0,0,1" Padding="14,8">
+            <DockPanel>
+                <!-- Brand Title -->
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <Border Background="#2563EB" CornerRadius="6" Width="30" Height="30" Margin="0,0,10,0">
+                        <TextBlock Text="⚡" FontSize="18" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Text="ReportFusion Studio" FontWeight="Bold" FontSize="15" Foreground="#60A5FA"/>
+                        <TextBlock Text="Jaspersoft Visual Report &amp; PDF Designer" FontSize="11" Foreground="#94A3B8"/>
+                    </StackPanel>
+                </StackPanel>
+
+                <!-- Primary Action Buttons (Right) -->
+                <StackPanel Orientation="Horizontal" DockPanel.Dock="Right" VerticalAlignment="Center">
+                    <Button Content="⚡ Compile &amp; Batch Run" Command="{Binding GenerateBatchCommand}" Style="{StaticResource PrimaryButton}" Margin="0,0,6,0" Padding="14,6"/>
+                    <Button Content="🖨 Print" Command="{Binding PrintDocumentCommand}" Style="{StaticResource RibbonButton}" Margin="0,0,6,0" Padding="10,6" ToolTip="Print to physical printer or Microsoft Print to PDF"/>
+                    <Button Content="📥 Export PDF / XPS" Command="{Binding ExportPdfCommand}" Style="{StaticResource SuccessButton}" Margin="0,0,6,0" Padding="14,6"/>
+                    <Button Content="🖼 Export PNG" Command="{Binding ExportPngCommand}" Style="{StaticResource RibbonButton}" Padding="10,6"/>
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <!-- 2. TOOL RIBBON (File, Gallery, Arrange, Align, View) -->
+        <Border Grid.Row="1" Background="#0F172A" BorderBrush="#1E293B" BorderThickness="0,0,0,1" Padding="12,5">
+            <DockPanel>
+                <!-- Canvas View Controls (Right) -->
+                <StackPanel Orientation="Horizontal" DockPanel.Dock="Right" VerticalAlignment="Center">
+                    <TextBlock Text="Zoom:" VerticalAlignment="Center" Foreground="#94A3B8" FontSize="11" Margin="0,0,6,0"/>
+                    <ComboBox Width="78" SelectedValue="{Binding ZoomLevel, Mode=TwoWay}" SelectedValuePath="Tag" Height="25">
+                        <ComboBoxItem Content="50%" Tag="0.5"/>
+                        <ComboBoxItem Content="75%" Tag="0.75"/>
+                        <ComboBoxItem Content="100%" Tag="1.0" IsSelected="True"/>
+                        <ComboBoxItem Content="125%" Tag="1.25"/>
+                        <ComboBoxItem Content="150%" Tag="1.5"/>
+                        <ComboBoxItem Content="200%" Tag="2.0"/>
+                    </ComboBox>
+                    <CheckBox Content="Bands" IsChecked="{Binding ShowBands}" Foreground="#94A3B8" FontSize="11" VerticalAlignment="Center" Margin="8,0,4,0" ToolTip="Show/Hide Jaspersoft Band Dividers"/>
+                    <CheckBox Content="Grid" IsChecked="{Binding ShowGrid}" Foreground="#94A3B8" FontSize="11" VerticalAlignment="Center" Margin="6,0,4,0"/>
+                    <CheckBox Content="Snap" IsChecked="{Binding SnapToGrid}" Foreground="#94A3B8" FontSize="11" VerticalAlignment="Center" Margin="6,0,0,0"/>
+                </StackPanel>
+
+                <!-- Ribbon Tool Groups (Left) -->
+                <WrapPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <!-- Template Gallery Dropdown -->
+                    <TextBlock Text="Template:" VerticalAlignment="Center" Foreground="#60A5FA" FontSize="11" FontWeight="Bold" Margin="0,0,4,0"/>
+                    <ComboBox ItemsSource="{Binding TemplateGalleryList}" SelectedItem="{Binding SelectedTemplateName, Mode=TwoWay}" Width="190" Height="25" ToolTip="Switch pre-built Jasper report template"/>
+
+                    <Border Width="1" Height="18" Background="#334155" Margin="8,0"/>
+
+                    <!-- File Actions -->
+                    <Button Content="📄 New" Command="{Binding NewTemplateCommand}" Style="{StaticResource RibbonButton}"/>
+                    <Button Content="📂 Open" Command="{Binding OpenTemplateCommand}" Style="{StaticResource RibbonButton}"/>
+                    <Button Content="💾 Save" Command="{Binding SaveTemplateCommand}" Style="{StaticResource RibbonButton}"/>
+
+                    <Border Width="1" Height="18" Background="#334155" Margin="8,0"/>
+
+                    <!-- History -->
+                    <Button Content="↩ Undo" Command="{Binding UndoCommand}" Style="{StaticResource RibbonButton}" ToolTip="Undo (Ctrl+Z)"/>
+                    <Button Content="↪ Redo" Command="{Binding RedoCommand}" Style="{StaticResource RibbonButton}" ToolTip="Redo (Ctrl+Y)"/>
+
+                    <Border Width="1" Height="18" Background="#334155" Margin="8,0"/>
+
+                    <!-- Clipboard & Layering -->
+                    <Button Content="📑 Duplicate" Command="{Binding DuplicateElementCommand}" Style="{StaticResource RibbonButton}"/>
+                    <Button Content="🗑 Delete" Command="{Binding DeleteElementCommand}" Style="{StaticResource RibbonButton}" ToolTip="Delete Selected (Del)"/>
+                    <Button Content="⬆ Front" Command="{Binding BringToFrontCommand}" Style="{StaticResource RibbonButton}" ToolTip="Bring to Front"/>
+                    <Button Content="⬇ Back" Command="{Binding SendToBackCommand}" Style="{StaticResource RibbonButton}" ToolTip="Send to Back"/>
+
+                    <Border Width="1" Height="18" Background="#334155" Margin="8,0"/>
+
+                    <!-- Alignment Tools -->
+                    <Button Content="⇤ Left" Command="{Binding AlignLeftCommand}" Style="{StaticResource RibbonButton}" ToolTip="Align to Left Margin"/>
+                    <Button Content="⇹ Center" Command="{Binding AlignCenterCommand}" Style="{StaticResource RibbonButton}" ToolTip="Center Horizontally"/>
+                    <Button Content="⇥ Right" Command="{Binding AlignRightCommand}" Style="{StaticResource RibbonButton}" ToolTip="Align to Right Margin"/>
+                    <Button Content="⇡ Top" Command="{Binding AlignTopCommand}" Style="{StaticResource RibbonButton}" ToolTip="Align to Top Margin"/>
+                    <Button Content="⇵ Middle" Command="{Binding AlignMiddleCommand}" Style="{StaticResource RibbonButton}" ToolTip="Center Vertically"/>
+                    <Button Content="⇣ Bottom" Command="{Binding AlignBottomCommand}" Style="{StaticResource RibbonButton}" ToolTip="Align to Bottom Margin"/>
+                </WrapPanel>
+            </DockPanel>
+        </Border>
+
+        <!-- 3. FORMATTING TOOLBAR & COLOR SWATCHES -->
+        <Border Grid.Row="2" Background="#090D16" BorderBrush="#1E293B" BorderThickness="0,0,0,1" Padding="12,4">
+            <WrapPanel Orientation="Horizontal" VerticalAlignment="Center">
+                <TextBlock Text="Typography:" VerticalAlignment="Center" Foreground="#64748B" FontSize="11" FontWeight="SemiBold" Margin="0,0,6,0"/>
+                
+                <ComboBox ItemsSource="{Binding FontFamilies}" SelectedItem="{Binding SelectedTextField.FontFamily, Mode=TwoWay}" Width="125" Height="25" IsEnabled="{Binding IsElementSelected}"/>
+                <ComboBox ItemsSource="{Binding FontSizes}" SelectedItem="{Binding SelectedTextField.FontSize, Mode=TwoWay}" Width="52" Height="25" Margin="4,0,0,0" IsEnabled="{Binding IsElementSelected}"/>
+                
+                <Border Width="1" Height="18" Background="#334155" Margin="8,0"/>
+                
+                <ToggleButton Content="B" FontWeight="Bold" Style="{StaticResource FormatToggleButton}" IsChecked="{Binding SelectedTextField.IsBold, Mode=TwoWay}" IsEnabled="{Binding IsElementSelected}" ToolTip="Bold"/>
+                <ToggleButton Content="I" FontStyle="Italic" Style="{StaticResource FormatToggleButton}" IsChecked="{Binding SelectedTextField.IsItalic, Mode=TwoWay}" IsEnabled="{Binding IsElementSelected}" Margin="3,0" ToolTip="Italic"/>
+                <ToggleButton Content="U" Style="{StaticResource FormatToggleButton}" IsChecked="{Binding SelectedTextField.IsUnderline, Mode=TwoWay}" IsEnabled="{Binding IsElementSelected}" ToolTip="Underline"/>
+
+                <Border Width="1" Height="18" Background="#334155" Margin="8,0"/>
+
+                <!-- Text Color -->
+                <TextBlock Text="Text:" VerticalAlignment="Center" Foreground="#94A3B8" FontSize="11" Margin="0,0,3,0"/>
+                <TextBox Text="{Binding SelectedTextField.ColorHex, UpdateSourceTrigger=PropertyChanged}" Width="70" Height="25" IsEnabled="{Binding IsElementSelected}" ToolTip="Text Color Hex"/>
+
+                <!-- Fill Color -->
+                <TextBlock Text="Fill:" VerticalAlignment="Center" Foreground="#94A3B8" FontSize="11" Margin="6,0,3,0"/>
+                <TextBox Text="{Binding SelectedElement.BackgroundColorHex, UpdateSourceTrigger=PropertyChanged}" Width="70" Height="25" IsEnabled="{Binding IsElementSelected}" ToolTip="Background Fill Hex"/>
+
+                <!-- Border Color -->
+                <TextBlock Text="Border:" VerticalAlignment="Center" Foreground="#94A3B8" FontSize="11" Margin="6,0,3,0"/>
+                <TextBox Text="{Binding SelectedElement.BorderColorHex, UpdateSourceTrigger=PropertyChanged}" Width="70" Height="25" IsEnabled="{Binding IsElementSelected}" ToolTip="Border Color Hex"/>
+
+                <Border Width="1" Height="18" Background="#334155" Margin="8,0"/>
+
+                <!-- Quick Swatches Palette -->
+                <TextBlock Text="Quick Colors:" VerticalAlignment="Center" Foreground="#64748B" FontSize="11" Margin="0,0,4,0"/>
+                <ItemsControl ItemsSource="{Binding ColorSwatches}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <StackPanel Orientation="Horizontal"/>
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Button Command="{Binding DataContext.ApplyFillColorCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                    CommandParameter="{Binding}"
+                                    Width="18" Height="18" Margin="2,0" Padding="0" Cursor="Hand" ToolTip="{Binding}">
+                                <Button.Template>
+                                    <ControlTemplate TargetType="Button">
+                                        <Border CornerRadius="9" BorderThickness="1" BorderBrush="#475569">
+                                            <Border.Background>
+                                                <SolidColorBrush Color="{Binding}"/>
+                                            </Border.Background>
+                                        </Border>
+                                    </ControlTemplate>
+                                </Button.Template>
+                            </Button>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </WrapPanel>
+        </Border>
+
+        <!-- 4. MAIN STUDIO 3-COLUMN WORKSPACE -->
+        <Grid Grid.Row="3">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="280"/> <!-- Left: Palette + Outline + Dataset -->
+                <ColumnDefinition Width="*"/>   <!-- Center: Design, Source, Preview Tabs -->
+                <ColumnDefinition Width="310"/> <!-- Right: Property Inspector -->
+            </Grid.ColumnDefinitions>
+
+            <!-- LEFT DOCKABLE PANEL (Palette / Outline / Dataset) -->
+            <Border Grid.Column="0" Background="#111827" BorderBrush="#1E293B" BorderThickness="0,0,1,0">
+                <TabControl Background="Transparent" BorderThickness="0">
+                    
+                    <!-- TAB 1: ELEMENT PALETTE -->
+                    <TabItem Header="🎨 Palette">
+                        <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="12">
+                            <StackPanel>
+                                <TextBlock Text="TEXT &amp; LABELS" FontSize="10" FontWeight="Bold" Foreground="#60A5FA" Margin="0,0,0,6"/>
+                                
+                                <Button Command="{Binding SelectToolCommand}" CommandParameter="Select" Margin="0,0,0,5" HorizontalContentAlignment="Left" Padding="8,6">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="👆" FontSize="13" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                                        <StackPanel>
+                                            <TextBlock Text="Select / Move / Resize" FontWeight="SemiBold" FontSize="11" Foreground="White"/>
+                                            <TextBlock Text="Click or drag elements on canvas" FontSize="9.5" Foreground="#94A3B8"/>
+                                        </StackPanel>
+                                    </StackPanel>
+                                </Button>
+
+                                <Button Command="{Binding SelectToolCommand}" CommandParameter="StaticText" Margin="0,0,0,5" HorizontalContentAlignment="Left" Padding="8,6">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="🔤" FontSize="13" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                                        <StackPanel>
+                                            <TextBlock Text="Static Text / Label" FontWeight="SemiBold" FontSize="11" Foreground="White"/>
+                                            <TextBlock Text="Fixed titles, headers, and labels" FontSize="9.5" Foreground="#94A3B8"/>
+                                        </StackPanel>
+                                    </StackPanel>
+                                </Button>
+
+                                <Button Command="{Binding SelectToolCommand}" CommandParameter="TextField" Margin="0,0,0,5" HorizontalContentAlignment="Left" Padding="8,6">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="💲" FontSize="13" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                                        <StackPanel>
+                                            <TextBlock Text="Text Field ($F{...})" FontWeight="SemiBold" FontSize="11" Foreground="#38BDF8"/>
+                                            <TextBlock Text="Dynamic field expression &amp; binding" FontSize="9.5" Foreground="#94A3B8"/>
+                                        </StackPanel>
+                                    </StackPanel>
+                                </Button>
+
+                                <TextBlock Text="SHAPES &amp; GRIDS" FontSize="10" FontWeight="Bold" Foreground="#60A5FA" Margin="0,10,0,6"/>
+
+                                <Button Command="{Binding SelectToolCommand}" CommandParameter="Rectangle" Margin="0,0,0,5" HorizontalContentAlignment="Left" Padding="8,6">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="⬛" FontSize="13" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                                        <StackPanel>
+                                            <TextBlock Text="Rectangle / Panel" FontWeight="SemiBold" FontSize="11" Foreground="White"/>
+                                            <TextBlock Text="Container box with fill &amp; borders" FontSize="9.5" Foreground="#94A3B8"/>
+                                        </StackPanel>
+                                    </StackPanel>
+                                </Button>
+
+                                <Button Command="{Binding SelectToolCommand}" CommandParameter="Line" Margin="0,0,0,5" HorizontalContentAlignment="Left" Padding="8,6">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="➖" FontSize="13" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                                        <StackPanel>
+                                            <TextBlock Text="Divider Line" FontWeight="SemiBold" FontSize="11" Foreground="White"/>
+                                            <TextBlock Text="Section and column divider" FontSize="9.5" Foreground="#94A3B8"/>
+                                        </StackPanel>
+                                    </StackPanel>
+                                </Button>
+
+                                <Button Command="{Binding SelectToolCommand}" CommandParameter="Ellipse" Margin="0,0,0,5" HorizontalContentAlignment="Left" Padding="8,6">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="⚪" FontSize="13" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                                        <StackPanel>
+                                            <TextBlock Text="Ellipse / Circle" FontWeight="SemiBold" FontSize="11" Foreground="White"/>
+                                            <TextBlock Text="Decorative circle badges and markers" FontSize="9.5" Foreground="#94A3B8"/>
+                                        </StackPanel>
+                                    </StackPanel>
+                                </Button>
+
+                                <TextBlock Text="COMPONENTS &amp; DATA" FontSize="10" FontWeight="Bold" Foreground="#60A5FA" Margin="0,10,0,6"/>
+
+                                <Button Command="{Binding SelectToolCommand}" CommandParameter="Image" Margin="0,0,0,5" HorizontalContentAlignment="Left" Padding="8,6">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="🖼" FontSize="13" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                                        <StackPanel>
+                                            <TextBlock Text="Image / Logo Box" FontWeight="SemiBold" FontSize="11" Foreground="White"/>
+                                            <TextBlock Text="Shared bitmap or dynamic image URL" FontSize="9.5" Foreground="#94A3B8"/>
+                                        </StackPanel>
+                                    </StackPanel>
+                                </Button>
+
+                                <Button Command="{Binding SelectToolCommand}" CommandParameter="Table" Margin="0,0,0,5" HorizontalContentAlignment="Left" Padding="8,6">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="📊" FontSize="13" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                                        <StackPanel>
+                                            <TextBlock Text="Data Table Grid" FontWeight="SemiBold" FontSize="11" Foreground="#4ADE80"/>
+                                            <TextBlock Text="Multi-column line items table" FontSize="9.5" Foreground="#94A3B8"/>
+                                        </StackPanel>
+                                    </StackPanel>
+                                </Button>
+
+                                <Button Command="{Binding SelectToolCommand}" CommandParameter="Barcode" Margin="0,0,0,5" HorizontalContentAlignment="Left" Padding="8,6">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="🏁" FontSize="13" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                                        <StackPanel>
+                                            <TextBlock Text="QR Code / Barcode" FontWeight="SemiBold" FontSize="11" Foreground="White"/>
+                                            <TextBlock Text="Vector 2D/1D verification codes" FontSize="9.5" Foreground="#94A3B8"/>
+                                        </StackPanel>
+                                    </StackPanel>
+                                </Button>
+
+                                <Button Command="{Binding SelectToolCommand}" CommandParameter="PageNumber" Margin="0,0,0,5" HorizontalContentAlignment="Left" Padding="8,6">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="🔢" FontSize="13" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                                        <StackPanel>
+                                            <TextBlock Text="Page Number ($V{PAGE})" FontWeight="SemiBold" FontSize="11" Foreground="White"/>
+                                            <TextBlock Text="Dynamic pagination footer" FontSize="9.5" Foreground="#94A3B8"/>
+                                        </StackPanel>
+                                    </StackPanel>
+                                </Button>
+                            </StackPanel>
+                        </ScrollViewer>
+                    </TabItem>
+
+                    <!-- TAB 2: REPORT OUTLINE TREE -->
+                    <TabItem Header="🌳 Outline">
+                        <DockPanel Margin="10">
+                            <TextBlock Text="DOCUMENT STRUCTURE" FontSize="10" FontWeight="Bold" Foreground="#60A5FA" DockPanel.Dock="Top" Margin="0,0,0,8"/>
+                            
+                            <ListBox ItemsSource="{Binding ActiveTemplate.SourcePage.Overlays}" SelectedItem="{Binding SelectedElement, Mode=TwoWay}" Background="Transparent" BorderThickness="0">
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border Padding="6,4" CornerRadius="4" Margin="0,1" Background="#182234">
+                                            <DockPanel>
+                                                <TextBlock Text="🔹" FontSize="9" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                                                <TextBlock Text="{Binding BandType, StringFormat='[{0}]'}" FontSize="9.5" Foreground="#38BDF8" DockPanel.Dock="Right" VerticalAlignment="Center"/>
+                                                <TextBlock Text="{Binding Name}" FontWeight="Medium" FontSize="11" Foreground="White" TextTrimming="CharacterEllipsis"/>
+                                            </DockPanel>
+                                        </Border>
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+                        </DockPanel>
+                    </TabItem>
+
+                    <!-- TAB 3: DATASET & LIVE DATA MANAGER -->
+                    <TabItem Header="📊 Dataset">
+                        <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="10">
+                            <StackPanel>
+                                <DockPanel Margin="0,0,0,8">
+                                    <TextBlock Text="EXTERNAL DATASET" FontSize="10" FontWeight="Bold" Foreground="#60A5FA" DockPanel.Dock="Left"/>
+                                    <StackPanel Orientation="Horizontal" DockPanel.Dock="Right">
+                                        <Button Content="CSV" Command="{Binding ImportCsvCommand}" Style="{StaticResource RibbonButton}" Padding="5,2" ToolTip="Import CSV file"/>
+                                        <Button Content="JSON" Command="{Binding ImportJsonCommand}" Style="{StaticResource RibbonButton}" Padding="5,2" ToolTip="Import JSON array"/>
+                                        <Button Content="+ Row" Command="{Binding AddRowCommand}" Style="{StaticResource RibbonButton}" Padding="5,2" ToolTip="Add data row"/>
+                                    </StackPanel>
+                                </DockPanel>
+
+                                <!-- Live Data Rows Counter -->
+                                <Border Background="#0F172A" CornerRadius="6" Padding="8" BorderBrush="#1E293B" BorderThickness="1" Margin="0,0,0,10">
+                                    <StackPanel>
+                                        <TextBlock Text="{Binding DataRows.Count, StringFormat='Loaded Records: {0} rows'}" FontWeight="Bold" FontSize="11" Foreground="#4ADE80"/>
+                                        <TextBlock Text="Every row binds automatically to a generated report page instance." FontSize="9.5" Foreground="#94A3B8" Margin="0,2,0,0"/>
+                                    </StackPanel>
+                                </Border>
+
+                                <TextBlock Text="FIELDS ($F{...})" FontSize="10" FontWeight="Bold" Foreground="#60A5FA" Margin="0,0,0,6"/>
+                                <Border Background="#0F172A" CornerRadius="6" Padding="8" BorderBrush="#1E293B" BorderThickness="1" Margin="0,0,0,10">
+                                    <StackPanel>
+                                        <TextBlock Text="$F{InvoiceNo} / $F{CertId} / $F{TrackingNo}" FontSize="10.5" Foreground="#38BDF8" Margin="0,2"/>
+                                        <TextBlock Text="$F{CustomerName} / $F{RecipientName} / $F{EmployeeName}" FontSize="10.5" Foreground="#38BDF8" Margin="0,2"/>
+                                        <TextBlock Text="$F{IssueDate} / $F{DueDate}" FontSize="10.5" Foreground="#38BDF8" Margin="0,2"/>
+                                        <TextBlock Text="$F{Amount} / $F{NetPay} — Currency" FontSize="10.5" Foreground="#4ADE80" Margin="0,2"/>
+                                    </StackPanel>
+                                </Border>
+
+                                <TextBlock Text="PARAMETERS ($P{...})" FontSize="10" FontWeight="Bold" Foreground="#60A5FA" Margin="0,0,0,6"/>
+                                <Border Background="#0F172A" CornerRadius="6" Padding="8" BorderBrush="#1E293B" BorderThickness="1" Margin="0,0,0,10">
+                                    <StackPanel>
+                                        <TextBlock Text="$P{CompanyName}" FontSize="10.5" Foreground="#FCD34D" Margin="0,2"/>
+                                        <TextBlock Text="$P{CompanyAddress}" FontSize="10.5" Foreground="#FCD34D" Margin="0,2"/>
+                                        <TextBlock Text="$P{CarrierName} / $P{InstitutionName}" FontSize="10.5" Foreground="#FCD34D" Margin="0,2"/>
+                                    </StackPanel>
+                                </Border>
+
+                                <TextBlock Text="VARIABLES ($V{...})" FontSize="10" FontWeight="Bold" Foreground="#60A5FA" Margin="0,0,0,6"/>
+                                <Border Background="#0F172A" CornerRadius="6" Padding="8" BorderBrush="#1E293B" BorderThickness="1">
+                                    <StackPanel>
+                                        <TextBlock Text="$V{PAGE_NUMBER} — Page Number" FontSize="10.5" Foreground="#C084FC" Margin="0,2"/>
+                                        <TextBlock Text="$V{PAGE_COUNT} — Total Pages" FontSize="10.5" Foreground="#C084FC" Margin="0,2"/>
+                                        <TextBlock Text="$V{TODAY} — Current Date" FontSize="10.5" Foreground="#C084FC" Margin="0,2"/>
+                                    </StackPanel>
+                                </Border>
+                            </StackPanel>
+                        </ScrollViewer>
+                    </TabItem>
+                </TabControl>
+            </Border>
+
+            <!-- CENTER WORKSPACE (3-WAY VIEW TABS) -->
+            <Grid Grid.Column="1" Background="#090D16">
+                <TabControl SelectedIndex="{Binding SelectedTabIndex, Mode=TwoWay}" Background="Transparent" BorderThickness="0">
+                    
+                    <!-- 1. DESIGN VIEW (WYSIWYG Interactive Canvas) -->
+                    <TabItem Header="🎨 Design (WYSIWYG)">
+                        <controls:ReportCanvas TargetPage="{Binding ActiveTemplate.SourcePage}"
+                                               SelectedElement="{Binding SelectedElement, Mode=TwoWay}"
+                                               ZoomLevel="{Binding ZoomLevel}"
+                                               ShowGrid="{Binding ShowGrid}"
+                                               SnapToGrid="{Binding SnapToGrid}"
+                                               ShowBands="{Binding ShowBands}"
+                                               Bands="{Binding ActiveTemplate.Bands}"
+                                               ActiveTool="{Binding ActiveTool, Mode=TwoWay}"/>
+                    </TabItem>
+
+                    <!-- 2. SOURCE VIEW (JRXML / JSON Definition Code) -->
+                    <TabItem Header="💻 Source (JRXML / JSON)">
+                        <Grid Margin="16">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="*"/>
+                            </Grid.RowDefinitions>
+
+                            <DockPanel Grid.Row="0" Margin="0,0,0,10">
+                                <StackPanel DockPanel.Dock="Left">
+                                    <TextBlock Text="Template Definition Source Code" FontWeight="Bold" FontSize="14" Foreground="#60A5FA"/>
+                                    <TextBlock Text="Directly inspect or edit the underlying JSON/JRXML report specification" FontSize="11" Foreground="#94A3B8"/>
+                                </StackPanel>
+                                <Button Content="⚡ Apply Changes to Design" Command="{Binding ApplySourceChangesCommand}" Style="{StaticResource PrimaryButton}" DockPanel.Dock="Right" Padding="14,6"/>
+                            </DockPanel>
+
+                            <TextBox Grid.Row="1" Text="{Binding SourceJson, UpdateSourceTrigger=PropertyChanged}" AcceptsReturn="True" AcceptsTab="True" FontFamily="Consolas" FontSize="13" Background="#030712" Foreground="#A7F3D0" BorderBrush="#1F2937" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto"/>
+                        </Grid>
+                    </TabItem>
+
+                    <!-- 3. PREVIEW & BATCH RUNNER VIEW -->
+                    <TabItem Header="👁 Live Preview &amp; Export">
+                        <Grid Margin="16">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="110"/> <!-- Page Carousel -->
+                                <RowDefinition Height="*"/>   <!-- Selected Bound Page Preview & Inspector -->
+                            </Grid.RowDefinitions>
+
+                            <!-- Multi-page Carousel Bar -->
+                            <Border Grid.Row="0" Background="#111827" CornerRadius="8" Padding="12" Margin="0,0,0,12" BorderBrush="#1F2937" BorderThickness="1">
+                                <DockPanel>
+                                    <StackPanel DockPanel.Dock="Left" VerticalAlignment="Center" Margin="0,0,16,0">
+                                        <TextBlock Text="Compiled Batch Pages" FontWeight="Bold" Foreground="#60A5FA" FontSize="13"/>
+                                        <TextBlock Text="{Binding GeneratedPages.Count, StringFormat='{}{0} pages generated'}" FontSize="11" Foreground="#94A3B8"/>
+                                        <Button Content="⚡ Regenerate" Command="{Binding GenerateBatchCommand}" Style="{StaticResource RibbonButton}" Margin="0,4,0,0"/>
+                                    </StackPanel>
+
+                                    <ListBox ItemsSource="{Binding GeneratedPages}" SelectedItem="{Binding SelectedGeneratedPage}" Background="Transparent" BorderThickness="0" ScrollViewer.HorizontalScrollBarVisibility="Auto" ScrollViewer.VerticalScrollBarVisibility="Disabled">
+                                        <ListBox.ItemsPanel>
+                                            <ItemsPanelTemplate>
+                                                <VirtualizingStackPanel Orientation="Horizontal"/>
+                                            </ItemsPanelTemplate>
+                                        </ListBox.ItemsPanel>
+                                        <ListBox.ItemTemplate>
+                                            <DataTemplate>
+                                                <Border Width="100" Height="74" Background="#1E293B" CornerRadius="6" Padding="6" Margin="0,0,10,0" BorderBrush="#3B82F6" BorderThickness="1" Cursor="Hand">
+                                                    <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                                                        <TextBlock Text="📄 PAGE" FontSize="9.5" FontWeight="Bold" Foreground="#60A5FA" HorizontalAlignment="Center"/>
+                                                        <TextBlock Text="{Binding PageIndex, StringFormat='Page #{0}'}" FontSize="13" FontWeight="Bold" Foreground="White" HorizontalAlignment="Center" Margin="0,2,0,0"/>
+                                                        <TextBlock Text="{Binding Overlays.Count, StringFormat='{}{0} elements'}" FontSize="9.5" Foreground="#94A3B8" HorizontalAlignment="Center"/>
+                                                    </StackPanel>
+                                                </Border>
+                                            </DataTemplate>
+                                        </ListBox.ItemTemplate>
+                                    </ListBox>
+                                </DockPanel>
+                            </Border>
+
+                            <!-- Selected Generated Page Bound Overlays Inspector -->
+                            <Border Grid.Row="1" Background="#111827" CornerRadius="8" Padding="14" BorderBrush="#1F2937" BorderThickness="1">
+                                <Grid>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="*"/>
+                                    </Grid.RowDefinitions>
+
+                                    <DockPanel Grid.Row="0" Margin="0,0,0,10">
+                                        <StackPanel DockPanel.Dock="Left">
+                                            <TextBlock Text="Batch Page Overlay Data Isolation &amp; Field Map" FontWeight="Bold" FontSize="14" Foreground="#F3F4F6"/>
+                                            <TextBlock Text="{Binding SelectedGeneratedPage.PageId, StringFormat='Page GUID: {0}'}" FontSize="11" Foreground="#64748B"/>
+                                        </StackPanel>
+                                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                                            <Button Content="📥 Export PNG" Command="{Binding ExportPngCommand}" Style="{StaticResource RibbonButton}" Margin="4,0"/>
+                                            <Button Content="🖨 Print" Command="{Binding PrintDocumentCommand}" Style="{StaticResource RibbonButton}" Margin="4,0"/>
+                                            <Button Content="📥 Export All PDF/XPS" Command="{Binding ExportPdfCommand}" Style="{StaticResource SuccessButton}" Margin="4,0"/>
+                                        </StackPanel>
+                                    </DockPanel>
+
+                                    <DataGrid Grid.Row="1" ItemsSource="{Binding SelectedGeneratedPage.Overlays}" AutoGenerateColumns="False" CanUserAddRows="False" Background="#0B0F19" RowBackground="#111827" AlternatingRowBackground="#1E293B" Foreground="#F8FAFC" BorderBrush="#334155">
+                                        <DataGrid.Columns>
+                                            <DataGridTextColumn Header="Field ID (Template_Page_Index)" Binding="{Binding Id}" Width="220"/>
+                                            <DataGridTextColumn Header="Element Name" Binding="{Binding Name}" Width="160"/>
+                                            <DataGridTextColumn Header="Binding Key" Binding="{Binding BindingKey}" Width="140"/>
+                                            <DataGridTextColumn Header="Evaluated / Bound Content" Binding="{Binding Text}" Width="*"/>
+                                            <DataGridTextColumn Header="Bounds (X, Y, W, H)" Binding="{Binding X, StringFormat='X: {0}'}" Width="130"/>
+                                        </DataGrid.Columns>
+                                    </DataGrid>
+                                </Grid>
+                            </Border>
+                        </Grid>
+                    </TabItem>
+                </TabControl>
+            </Grid>
+
+            <!-- RIGHT DOCKABLE PROPERTY INSPECTOR -->
+            <Border Grid.Column="2" Background="#111827" BorderBrush="#1E293B" BorderThickness="1,0,0,0">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="14">
+                    <StackPanel>
+                        <TextBlock Text="PROPERTY INSPECTOR" FontSize="11" FontWeight="Bold" Foreground="#60A5FA" Margin="0,0,0,10"/>
+
+                        <!-- If No Element is Selected: Template Setup Card -->
+                        <Border Background="#182234" CornerRadius="6" Padding="12" Margin="0,0,0,10" Visibility="{Binding IsElementSelected, Converter={StaticResource BooleanToVisibilityConverter}, ConverterParameter=Inverse}">
+                            <StackPanel>
+                                <TextBlock Text="Template Overview" FontWeight="Bold" Foreground="#38BDF8" Margin="0,0,0,6"/>
+                                
+                                <TextBlock Text="Template Name:" FontSize="11" Foreground="#94A3B8"/>
+                                <TextBox Text="{Binding ActiveTemplate.Name, UpdateSourceTrigger=PropertyChanged}" Margin="0,2,0,8"/>
+                                
+                                <TextBlock Text="Description:" FontSize="11" Foreground="#94A3B8"/>
+                                <TextBox Text="{Binding ActiveTemplate.Description, UpdateSourceTrigger=PropertyChanged}" Margin="0,2,0,8"/>
+
+                                <TextBlock Text="Page Dimensions (W × H px):" FontSize="11" Foreground="#94A3B8"/>
+                                <StackPanel Orientation="Horizontal" Margin="0,2,0,8">
+                                    <TextBox Text="{Binding ActiveTemplate.SourcePage.Width, UpdateSourceTrigger=PropertyChanged}" Width="70"/>
+                                    <TextBlock Text="×" VerticalAlignment="Center" Margin="6,0" Foreground="#94A3B8"/>
+                                    <TextBox Text="{Binding ActiveTemplate.SourcePage.Height, UpdateSourceTrigger=PropertyChanged}" Width="70"/>
+                                </StackPanel>
+
+                                <TextBlock Text="Batch Copies to Generate:" FontSize="11" Foreground="#94A3B8"/>
+                                <TextBox Text="{Binding RequestedCount, UpdateSourceTrigger=PropertyChanged}" Width="80" HorizontalAlignment="Left" Margin="0,2,0,8"/>
+
+                                <TextBlock Text="💡 Click any element on canvas to inspect &amp; edit." FontSize="10.5" Foreground="#64748B" TextWrapping="Wrap" Margin="0,8,0,0"/>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- IF AN ELEMENT IS SELECTED -->
+                        <StackPanel Visibility="{Binding IsElementSelected, Converter={StaticResource BooleanToVisibilityConverter}}">
+                            
+                            <!-- 1. IDENTITY & SECTION -->
+                            <Expander Header="📌 Identity &amp; Section" IsExpanded="True" Margin="0,0,0,6">
+                                <StackPanel Margin="0,6,0,0">
+                                    <TextBlock Text="Element Name:" FontSize="11" Foreground="#94A3B8"/>
+                                    <TextBox Text="{Binding SelectedElement.Name, UpdateSourceTrigger=PropertyChanged}" Margin="0,2,0,6"/>
+
+                                    <TextBlock Text="Element ID:" FontSize="11" Foreground="#94A3B8"/>
+                                    <TextBox Text="{Binding SelectedElement.Id, UpdateSourceTrigger=PropertyChanged}" IsReadOnly="True" Foreground="#64748B" Margin="0,2,0,6"/>
+
+                                    <TextBlock Text="Report Band / Section:" FontSize="11" Foreground="#94A3B8"/>
+                                    <ComboBox SelectedValue="{Binding SelectedElement.BandType, Mode=TwoWay}" SelectedValuePath="Content" Margin="0,2,0,6">
+                                        <ComboBoxItem Content="Title"/>
+                                        <ComboBoxItem Content="PageHeader"/>
+                                        <ComboBoxItem Content="ColumnHeader"/>
+                                        <ComboBoxItem Content="Detail"/>
+                                        <ComboBoxItem Content="ColumnFooter"/>
+                                        <ComboBoxItem Content="PageFooter"/>
+                                        <ComboBoxItem Content="Summary"/>
+                                        <ComboBoxItem Content="Background"/>
+                                    </ComboBox>
+                                </StackPanel>
+                            </Expander>
+
+                            <!-- 2. POSITION & GEOMETRY -->
+                            <Expander Header="📐 Position &amp; Bounds" IsExpanded="True" Margin="0,0,0,6">
+                                <StackPanel Margin="0,6,0,0">
+                                    <Grid Margin="0,0,0,6">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="8"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel Grid.Column="0">
+                                            <TextBlock Text="X (Left):" FontSize="11" Foreground="#94A3B8"/>
+                                            <TextBox Text="{Binding SelectedElement.X, UpdateSourceTrigger=PropertyChanged}" Margin="0,2,0,0"/>
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="2">
+                                            <TextBlock Text="Y (Top):" FontSize="11" Foreground="#94A3B8"/>
+                                            <TextBox Text="{Binding SelectedElement.Y, UpdateSourceTrigger=PropertyChanged}" Margin="0,2,0,0"/>
+                                        </StackPanel>
+                                    </Grid>
+
+                                    <Grid Margin="0,0,0,6">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="8"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel Grid.Column="0">
+                                            <TextBlock Text="Width:" FontSize="11" Foreground="#94A3B8"/>
+                                            <TextBox Text="{Binding SelectedElement.Width, UpdateSourceTrigger=PropertyChanged}" Margin="0,2,0,0"/>
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="2">
+                                            <TextBlock Text="Height:" FontSize="11" Foreground="#94A3B8"/>
+                                            <TextBox Text="{Binding SelectedElement.Height, UpdateSourceTrigger=PropertyChanged}" Margin="0,2,0,0"/>
+                                        </StackPanel>
+                                    </Grid>
+
+                                    <Grid Margin="0,0,0,6">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="8"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel Grid.Column="0">
+                                            <TextBlock Text="Z-Index:" FontSize="11" Foreground="#94A3B8"/>
+                                            <TextBox Text="{Binding SelectedElement.ZIndex, UpdateSourceTrigger=PropertyChanged}" Margin="0,2,0,0"/>
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="2">
+                                            <TextBlock Text="Opacity (0-1):" FontSize="11" Foreground="#94A3B8"/>
+                                            <TextBox Text="{Binding SelectedElement.Opacity, UpdateSourceTrigger=PropertyChanged}" Margin="0,2,0,0"/>
+                                        </StackPanel>
+                                    </Grid>
+                                </StackPanel>
+                            </Expander>
+
+                            <!-- 3. DATA BINDING & EXPRESSIONS -->
+                            <Expander Header="🔗 Data Binding &amp; Expression" IsExpanded="True" Margin="0,0,0,6">
+                                <StackPanel Margin="0,6,0,0">
+                                    <TextBlock Text="Expression (e.g. $F{Name}, $P{Title}):" FontSize="11" Foreground="#94A3B8"/>
+                                    <TextBox Text="{Binding SelectedTextField.Expression, UpdateSourceTrigger=PropertyChanged}" Margin="0,2,0,6" ToolTip="Jasper expression syntax e.g. $F{CustomerName}"/>
+
+                                    <TextBlock Text="Binding Key (Data column):" FontSize="11" Foreground="#94A3B8"/>
+                                    <TextBox Text="{Binding SelectedElement.BindingKey, UpdateSourceTrigger=PropertyChanged}" Margin="0,2,0,6"/>
+
+                                    <TextBlock Text="Format Pattern:" FontSize="11" Foreground="#94A3B8"/>
+                                    <ComboBox SelectedValue="{Binding SelectedTextField.FormatPattern, Mode=TwoWay}" SelectedValuePath="Tag" Margin="0,2,0,6">
+                                        <ComboBoxItem Content="None (Raw Text)" Tag=""/>
+                                        <ComboBoxItem Content="Currency ($#,##0.00)" Tag="C2"/>
+                                        <ComboBoxItem Content="Date (yyyy-MM-dd)" Tag="yyyy-MM-dd"/>
+                                        <ComboBoxItem Content="Date (MM/dd/yyyy)" Tag="MM/dd/yyyy"/>
+                                        <ComboBoxItem Content="Number (#,##0.00)" Tag="N2"/>
+                                        <ComboBoxItem Content="Integer (#,##0)" Tag="N0"/>
+                                    </ComboBox>
+                                </StackPanel>
+                            </Expander>
+
+                            <!-- 4. TYPOGRAPHY & TEXT (for TextFields) -->
+                            <Expander Header="✍ Typography &amp; Text" IsExpanded="True" Margin="0,0,0,6" Visibility="{Binding SelectedTextField, Converter={StaticResource NullToVisibilityConverter}}">
+                                <StackPanel Margin="0,6,0,0">
+                                    <TextBlock Text="Display Text:" FontSize="11" Foreground="#94A3B8"/>
+                                    <TextBox Text="{Binding SelectedTextField.Text, UpdateSourceTrigger=PropertyChanged}" Margin="0,2,0,6"/>
+
+                                    <TextBlock Text="Font Family:" FontSize="11" Foreground="#94A3B8"/>
+                                    <ComboBox ItemsSource="{Binding FontFamilies}" SelectedItem="{Binding SelectedTextField.FontFamily, Mode=TwoWay}" Margin="0,2,0,6"/>
+
+                                    <TextBlock Text="Font Size:" FontSize="11" Foreground="#94A3B8"/>
+                                    <TextBox Text="{Binding SelectedTextField.FontSize, UpdateSourceTrigger=PropertyChanged}" Margin="0,2,0,6"/>
+
+                                    <TextBlock Text="Text Alignment:" FontSize="11" Foreground="#94A3B8"/>
+                                    <ComboBox SelectedValue="{Binding SelectedTextField.TextAlignment, Mode=TwoWay}" SelectedValuePath="Content" Margin="0,2,0,6">
+                                        <ComboBoxItem Content="Left"/>
+                                        <ComboBoxItem Content="Center"/>
+                                        <ComboBoxItem Content="Right"/>
+                                        <ComboBoxItem Content="Justify"/>
+                                    </ComboBox>
+                                </StackPanel>
+                            </Expander>
+
+                            <!-- 5. SHAPE STYLING (for Shapes) -->
+                            <Expander Header="⬛ Shape Styling" IsExpanded="True" Margin="0,0,0,6" Visibility="{Binding SelectedShape, Converter={StaticResource NullToVisibilityConverter}}">
+                                <StackPanel Margin="0,6,0,0">
+                                    <TextBlock Text="Shape Type:" FontSize="11" Foreground="#94A3B8"/>
+                                    <ComboBox SelectedValue="{Binding SelectedShape.ShapeType, Mode=TwoWay}" SelectedValuePath="Content" Margin="0,2,0,6">
+                                        <ComboBoxItem Content="Rectangle"/>
+                                        <ComboBoxItem Content="Line"/>
+                                        <ComboBoxItem Content="Ellipse"/>
+                                    </ComboBox>
+
+                                    <TextBlock Text="Fill Color Hex:" FontSize="11" Foreground="#94A3B8"/>
+                                    <TextBox Text="{Binding SelectedShape.FillHex, UpdateSourceTrigger=PropertyChanged}" Margin="0,2,0,6"/>
+
+                                    <TextBlock Text="Stroke Color Hex:" FontSize="11" Foreground="#94A3B8"/>
+                                    <TextBox Text="{Binding SelectedShape.StrokeHex, UpdateSourceTrigger=PropertyChanged}" Margin="0,2,0,6"/>
+
+                                    <TextBlock Text="Stroke Thickness:" FontSize="11" Foreground="#94A3B8"/>
+                                    <TextBox Text="{Binding SelectedShape.StrokeThickness, UpdateSourceTrigger=PropertyChanged}" Margin="0,2,0,6"/>
+
+                                    <TextBlock Text="Corner Radius:" FontSize="11" Foreground="#94A3B8"/>
+                                    <TextBox Text="{Binding SelectedShape.CornerRadius, UpdateSourceTrigger=PropertyChanged}" Margin="0,2,0,6"/>
+                                </StackPanel>
+                            </Expander>
+
+                            <!-- 6. IMAGE PROPERTIES (for ImageBoxOverlay) -->
+                            <Expander Header="🖼 Image Properties" IsExpanded="True" Margin="0,0,0,6" Visibility="{Binding SelectedImage, Converter={StaticResource NullToVisibilityConverter}}">
+                                <StackPanel Margin="0,6,0,0">
+                                    <TextBlock Text="Shared Image Path / URL:" FontSize="11" Foreground="#94A3B8"/>
+                                    <TextBox Text="{Binding SelectedImage.SharedImagePath, UpdateSourceTrigger=PropertyChanged}" Margin="0,2,0,6"/>
+
+                                    <TextBlock Text="Stretch Mode:" FontSize="11" Foreground="#94A3B8"/>
+                                    <ComboBox SelectedValue="{Binding SelectedImage.StretchMode, Mode=TwoWay}" SelectedValuePath="Content" Margin="0,2,0,6">
+                                        <ComboBoxItem Content="Uniform"/>
+                                        <ComboBoxItem Content="UniformToFill"/>
+                                        <ComboBoxItem Content="Fill"/>
+                                        <ComboBoxItem Content="None"/>
+                                    </ComboBox>
+                                </StackPanel>
+                            </Expander>
+
+                            <!-- 7. BARCODE PROPERTIES (for BarcodeOverlay) -->
+                            <Expander Header="🏁 Barcode &amp; QR Properties" IsExpanded="True" Margin="0,0,0,6" Visibility="{Binding SelectedBarcode, Converter={StaticResource NullToVisibilityConverter}}">
+                                <StackPanel Margin="0,6,0,0">
+                                    <TextBlock Text="Code Type:" FontSize="11" Foreground="#94A3B8"/>
+                                    <ComboBox SelectedValue="{Binding SelectedBarcode.CodeType, Mode=TwoWay}" SelectedValuePath="Content" Margin="0,2,0,6">
+                                        <ComboBoxItem Content="QRCode"/>
+                                        <ComboBoxItem Content="Code128"/>
+                                        <ComboBoxItem Content="DataMatrix"/>
+                                    </ComboBox>
+
+                                    <TextBlock Text="Content / Value Expression:" FontSize="11" Foreground="#94A3B8"/>
+                                    <TextBox Text="{Binding SelectedBarcode.ContentExpression, UpdateSourceTrigger=PropertyChanged}" Margin="0,2,0,6"/>
+
+                                    <TextBlock Text="Foreground Color Hex:" FontSize="11" Foreground="#94A3B8"/>
+                                    <TextBox Text="{Binding SelectedBarcode.ForegroundHex, UpdateSourceTrigger=PropertyChanged}" Margin="0,2,0,6"/>
+                                </StackPanel>
+                            </Expander>
+                        </StackPanel>
+                    </StackPanel>
+                </ScrollViewer>
+            </Border>
+        </Grid>
+
+        <!-- 5. STATUS BAR -->
+        <Border Grid.Row="4" Background="#030712" BorderBrush="#1E293B" BorderThickness="0,1,0,0" Padding="12,3">
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                    <TextBlock Text="{Binding CursorX, StringFormat='X: {0} px'}" FontSize="10.5" Foreground="#94A3B8" Margin="8,0"/>
+                    <TextBlock Text="{Binding CursorY, StringFormat='Y: {0} px'}" FontSize="10.5" Foreground="#94A3B8" Margin="8,0"/>
+                    <TextBlock Text="{Binding ZoomLevel, StringFormat='Zoom: {0:P0}'}" FontSize="10.5" Foreground="#94A3B8" Margin="8,0"/>
+                    <TextBlock Text="{Binding GeneratedPages.Count, StringFormat='Pages: {0}'}" FontSize="10.5" Foreground="#38BDF8" Margin="8,0"/>
+                </StackPanel>
+
+                <TextBlock Text="{Binding StatusMessage}" FontSize="10.5" Foreground="#38BDF8" TextTrimming="CharacterEllipsis"/>
+            </DockPanel>
+        </Border>
+    </Grid>
+</Window>
